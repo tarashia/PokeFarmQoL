@@ -6,7 +6,7 @@ class SummaryDisplayCodes {
         this.setupHTML();
     }
     else {
-        console.log('Summary display codes features disabled');
+        console.debug('Summary display codes features disabled');
     }
   }
 

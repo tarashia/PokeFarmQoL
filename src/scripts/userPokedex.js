@@ -7,15 +7,15 @@ class UserPokedex {
     static DEX_DATA_KEY = 'QoLPokedex';
 
     constructor() {
-        console.log('Initializing dex');
+        console.debug('Initializing dex');
         this.loadDex();
     }
     loadDex() {
         // Attempt to load dex from local storage
-        console.log('Requesting dex from storage');
+        console.debug('Requesting dex from storage');
         const dateAndDex = LocalStorageManager.getDexFromStorage();
         // If the load fails, or if the data is too old, try getting from uploaded version
-        if(!dateAndDex || this.daysSinceUpdate()>7) {
+        if(!dateAndDex || this.daysSinceUpdate()>1) {
             this.fetchUploadedDex();
         }
         else if(dateAndDex) {
@@ -28,22 +28,7 @@ class UserPokedex {
     }
     // Get the dex data from the updatable, uploaded version, and store it to local storage
     fetchUploadedDex() {
-        console.log('Updating dex from from uploaded file');
-        try {
-            this.DEX_LOADING = true;
-            const self = this;
-            $.get("https://pokefarm.com/upload/:b7q/QoL/dex-data.jpg", function(data){
-                self.DEX_DATA = JSON.parse(data);
-                let dateString = new Date().toLocaleString('en-GB', { timeZone: 'UTC' });
-                self.DEX_UPDATE_DATE = dateString;
-                LocalStorageManager.updateLocalStorageDex(self.DEX_DATA, dateString);
-                self.DEX_LOADING = false;
-                console.log('Dex load complete');
-            });
-        } catch(e) {
-            ErrorHandler.error('Failed to load dex data from uploaded file', e);
-            this.resetDex();
-        }
+        //TODO: new api
     }
     // Clears any locally stored dex data
     resetDex() {

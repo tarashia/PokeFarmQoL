@@ -9,7 +9,7 @@ class MultiUser {
       this.setupHandlers();
     }
     else {
-      console.log('MultiUser features disabled');
+      console.debug('MultiUser features disabled');
     }
   }
 

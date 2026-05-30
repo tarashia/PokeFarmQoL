@@ -18,7 +18,7 @@ import less from 'less';
 import jsonc from 'jsonc';
 import postcss from 'postcss';
 import cssnano from 'cssnano';
-import htmlMinify from 'html-minifier';
+import htmlMinify from 'html-minifier-next';
 import replaceAsync from 'string-replace-async';
 import { ESLint } from 'eslint';
 
@@ -26,8 +26,8 @@ const outputPath = 'Poke-Farm-QoL.user.js';
 const headerFile = 'src/resources/header.txt';
 const srcFolder = 'src/scripts/';
 const featuresFolder = srcFolder+'features/';
-// Tell ESLint that jQuery's $ is defined elsewhere
-const jqueryLint = `/* global $ */`;
+// Tell ESLint that libraries are defined elsewhere
+const libLint = `/* global $, PFQTimersBar */`;
 
 // Unfortunately, order is important for some of these files,
 //   so instead of just going over the whole directory, define 
@@ -63,10 +63,10 @@ runBuild();
 
 async function runBuild() {
     // ensure all dependencies are installed, and package-lock version is updated
-    console.log('Updating node_modules...');
-    await exec('npm i');
+    //console.log('Updating node_modules...');
+    //await exec('npm i');
 
-    await fs.promises.writeFile(outputPath, jqueryLint);
+    await fs.promises.writeFile(outputPath, libLint);
     console.log('Initialized '+outputPath);
 
     for(let i=0; i<scriptFiles.length; i++) {
@@ -92,6 +92,7 @@ async function runBuild() {
     const formatter = await eslint.loadFormatter("stylish");
     console.log(formatter.format(results));
 
+    // Header is added after lint because the lint will change the comment format
     await addScriptHeader();
     console.log('Done! If lint found errors, add 13 to the line numbers');
 }

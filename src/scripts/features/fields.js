@@ -254,7 +254,7 @@ class Fields {
         index++;
 
         // held item
-        let item = '';
+        let item;
         if (dataElements[index].textContent !== 'Item: None') {
             item = dataElements[index].textContent.substring(dataElements[8].textContent.indexOf(' ') + 1);
         } else {
@@ -270,7 +270,7 @@ class Fields {
         else {
             console.error('Helpers.parseFieldPokemonToolTip - could not load egg groups because text was empty');
         }
-        index++;
+        //index++;
 
         const tooltipData = {
             'nickname': nickname,

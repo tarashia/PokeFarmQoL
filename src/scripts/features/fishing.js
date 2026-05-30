@@ -10,7 +10,7 @@ class Fishing {
             }
         }
         else {
-            console.log('Fishing features disabled');
+            console.debug('Fishing features disabled');
         }
     }
     

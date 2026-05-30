@@ -7,7 +7,7 @@ class Lab {
             console.log('TODO: Lab features');
         }
         else {
-            console.log('Lab features disabled');
+            console.debug('Lab features disabled');
         }
     }
 }

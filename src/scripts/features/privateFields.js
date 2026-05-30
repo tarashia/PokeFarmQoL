@@ -18,7 +18,7 @@ class PrivateFields {
             }
         }
         else {
-            console.log('PrivateFields features disabled');
+            console.debug('PrivateFields features disabled');
         }
     }
     

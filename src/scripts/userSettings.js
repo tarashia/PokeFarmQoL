@@ -18,10 +18,6 @@ class UserSettings {
             'default': true
         },
         {
-            'name': EasyEvolve.SETTING_ENABLE,
-            'default': true
-        },
-        {
             'name': Fishing.SETTING_ENABLE,
             'default': true
         },
@@ -187,19 +183,12 @@ class UserSettings {
             mainSettings.maxStack = false;
             subSettings.sort = true;
         }
-        else if(mode=='private') {
-            subSettings.release = true;
-        }
-        else {
-            ErrorHandler.error('Unknown field page specifier: '+mode);
-            return null;
-        }
 
         return {main: mainSettings, sub: subSettings};
     }
 
     constructor() {
-        console.log('Initializing QoL settings');
+        console.debug('Initializing QoL settings');
         this.setDefaults();
         this.loadSettings();
         this.changeListeners = [];
@@ -244,7 +233,7 @@ class UserSettings {
     // But it does NOT re-store all settings in all groups
     // When done, calls any registered listeners, and provides them the change details
     changeSetting(settingGroup, settingName, newValue) {
-        console.log('Changing QoL setting: '+settingGroup+'.'+settingName+' = '+newValue);
+        console.debug('Changing QoL setting: '+settingGroup+'.'+settingName+' = '+newValue);
         if(this[settingGroup]) {
             this[settingGroup][settingName] = newValue;
             LocalStorageManager.setItem(settingGroup, this[settingGroup]);
@@ -265,7 +254,7 @@ class UserSettings {
     }
     // Loads all settings in storage into the UserSettings object
     loadSettings() {
-        console.log('Loading QoL settings from storage');
+        console.debug('Loading QoL settings from storage');
         const storedSettings = LocalStorageManager.getAllQoLSettings();
         for(const settingKey in storedSettings) {
             // remove user ID from setting

@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Poké Farm QoL
+// @name         PokéFarm QoL
 // @namespace    https://github.com/tarashia/
 // @author       Bentomon, ECEInTheHole, Tarashia (Mirzam)
 // @homepageURL  https://github.com/tarashia/PokeFarmQoL
@@ -9,4 +9,6 @@
 // @version      VERSION
 // @match        https://pokefarm.com/*
 // @require      http://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js
+// @require      https://pokefarm.com/modules/userscripts/lib-api.js?t=1776038118
+// @require      https://pokefarm.com/modules/userscripts/lib-timersbar.js?t=1776937220
 // ==/UserScript==

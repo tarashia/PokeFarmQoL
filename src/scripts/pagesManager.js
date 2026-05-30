@@ -86,13 +86,6 @@ class PagesManager {
             ]
         },
         {
-            url: /^\/farm\/?$/,
-            name: 'farm',
-            features: [
-                EasyEvolve
-            ]
-        },
-        {
             url: /^\/shelter\/?$/,
             name: 'shelter',
             features: [
@@ -107,7 +100,7 @@ class PagesManager {
         for(let i=0; i<PagesManager.PAGES.length; i++) {
             const page = PagesManager.PAGES[i];
             if(page.url.test(path)) {
-                console.log('On QoL feature page');
+                console.debug('On QoL feature page');
                 onPage = true;
                 for(let j=0; j<page.features.length; j++) {
                     new page.features[j](page);
@@ -115,7 +108,7 @@ class PagesManager {
             }
         }
         if(!onPage) {
-            console.log('Not on QoL feature page')
+            console.debug('Not on QoL feature page')
         }
     }
 }

@@ -7,7 +7,7 @@ class Wishforge {
             this.setupObservers();
         }
         else {
-            console.log('Wishforge features disabled');
+            console.debug('Wishforge features disabled');
         }
     }
 

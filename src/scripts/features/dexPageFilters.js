@@ -8,7 +8,7 @@ class DexPageFilters {
             this.setupHandlers();
         }
         else {
-            console.log('DexPageFilters features disabled');
+            console.debug('DexPageFilters features disabled');
         }
     }
 

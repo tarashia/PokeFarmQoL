@@ -6,7 +6,7 @@ class InteractionsLinks {
         this.setupHTML();
     }
     else {
-        console.log('Interactions links features disabled');
+        console.debug('Interactions links features disabled');
     }
   }
 

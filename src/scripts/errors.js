@@ -41,7 +41,7 @@ class ErrorHandler {
   // translates the given details into a printable version
   // logs the message to the console at the same time
   static errorToString(message, level='info', err=undefined) {
-      let prefix = undefined;
+      let prefix;
       let stackTrace = '';
       if(err && err.stack) {
           stackTrace = '<br>'+btoa(err.stack)+'';

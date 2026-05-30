@@ -7,7 +7,7 @@ class Dojo {
             Dojo.setupObservers();
         }
         else {
-            console.log('Dojo features disabled');
+            console.debug('Dojo features disabled');
         }
     }
     

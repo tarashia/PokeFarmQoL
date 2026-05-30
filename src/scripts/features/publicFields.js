@@ -13,7 +13,7 @@ class PublicFields {
             this.setupObservers(settings);
         }
         else {
-            console.log('PublicFields features disabled');
+            console.debug('PublicFields features disabled');
         }
     }
   

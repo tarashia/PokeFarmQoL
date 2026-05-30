@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Poké Farm QoL
+// @name         PokéFarm QoL
 // @namespace    https://github.com/tarashia/
 // @author       Bentomon, ECEInTheHole, Tarashia (Mirzam)
 // @homepageURL  https://github.com/tarashia/PokeFarmQoL
@@ -9,9 +9,12 @@
 // @version      2.0.0
 // @match        https://pokefarm.com/*
 // @require      http://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js
+// @require      https://pokefarm.com/modules/userscripts/lib-api.js?t=1776038118
+// @require      https://pokefarm.com/modules/userscripts/lib-timersbar.js?t=1776937220
 // ==/UserScript==
 
-/* global $ */
+
+/* global $, PFQTimersBar */
 class ErrorHandler {
     // convenience wrappers on writeCustomError
     static info(message, err=undefined) {
@@ -59,7 +62,7 @@ class ErrorHandler {
      * logs the message to the console at the same time
      */
     static errorToString(message, level='info', err=undefined) {
-        let prefix = undefined;
+        let prefix;
         let stackTrace = '';
         if(err && err.stack) {
             stackTrace = '<br>'+btoa(err.stack)+'';
@@ -213,8 +216,8 @@ class Helpers {
     /*
      * activate the click and hold feature for qol tooltips
      * Example tooltip:
-     * <span class="tooltip_trigger qolTooltip"><img src="https://pfq-static.com/img/pkmn/q/g/k.png" /></span>
-     * <div class="tooltip_content">Test tooltip contentx</div>
+     * <span class="tooltip_trigger qolTooltip"><img src="..." /></span>
+     * <div class="tooltip_content">Test tooltip contents</div>
      */
     static activateTooltips() {
         $('.qolTooltip').on('click',function(event) {
@@ -350,64 +353,58 @@ class Resources {
     };
     static SHELTER_SEARCH_KEYS = {
         "findNewEgg":{
-            "searchKey":"Egg","display":"new egg","icon":"<img src='//pfq-static.com/img/pkmn/egg.png'>"
+            "searchKey":"Egg","display":"New egg","icon":"<img src='https://r2.pokefarm.com/img/pkmn/egg.png?t=1451852195'>"
         },"findNewPokemon":{
-            "searchKey":"Pokémon","display":"new Pokémon","icon":"<img src='//pfq-static.com/img/pkmn/pkmn.png'>"
+            "searchKey":"Pokémon","display":"New Pokémon","icon":"<img src='https://r2.pokefarm.com/img/pkmn/pkmn.png?t=1451852507'>"
         },"findShiny":{
-            "searchKey":"SHINY","display":"Shiny","icon":"<img src='//pfq-static.com/img/pkmn/shiny.png'>"
+            "searchKey":"SHINY","display":"Shiny","icon":"<img src='https://r2.pokefarm.com/img/pkmn/shiny.png?t=1730589351'>"
         },"findAlbino":{
-            "searchKey":"ALBINO","display":"Albino","icon":"<img src='//pfq-static.com/img/pkmn/albino.png'>"
+            "searchKey":"ALBINO","display":"Albino","icon":"<img src='https://r2.pokefarm.com/img/pkmn/albino.png?t=1730589351'>"
         },"findMelanistic":{
-            "searchKey":"MELANISTIC","display":"Melanistic","icon":"<img src='//pfq-static.com/img/pkmn/melanistic.png'>"
+            "searchKey":"MELANISTIC","display":"Melanistic","icon":"<img src='https://r2.pokefarm.com/img/pkmn/melanistic.png?t=1730528665'>"
         },"findPrehistoric":{
-            "searchKey":"PREHISTORIC","display":"Prehistoric","icon":"<img src='//pfq-static.com/img/pkmn/prehistoric.png'>"
+            "searchKey":"PREHISTORIC","display":"Prehistoric","icon":"<img src='https://r2.pokefarm.com/img/pkmn/prehistoric.png?t=1465558964'>"
         },"findDelta":{
-            "searchKey":"DELTA","display":"Delta","icon":"<img src='//pfq-static.com/img/pkmn/_delta/dark.png'>"
+            "searchKey":"DELTA","display":"Delta","icon":"<img src='https://r2.pokefarm.com/img/pkmn/_delta/normal.png?t=1501325213'>"
         },"findMega":{
-            "searchKey":"MEGA","display":"Mega","icon":"<img src='//pfq-static.com/img/pkmn/mega.png'>"
+            "searchKey":"MEGA","display":"Mega","icon":"<img src='https://r2.pokefarm.com/img/pkmn/mega.png?t=1400179603'>"
         },"findStarter":{
-            "searchKey":"STARTER","display":"Starter","icon":"<img src='//pfq-static.com/img/pkmn/starter.png'>"
+            "searchKey":"STARTER","display":"Starter","icon":"<img src='https://r2.pokefarm.com/img/pkmn/starter.png?t=1484919510'>"
         },"findCustomSprite":{
-            "searchKey":"CUSTOM SPRITE","display":"Custom Sprite","icon":"<img src='//pfq-static.com/img/pkmn/cs.png'>"
+            "searchKey":"CUSTOM SPRITE","display":"Custom Sprite","icon":"<img src='https://r2.pokefarm.com/img/pkmn/cs.png?t=1405806997'>"
         },"findMale":{
-            "searchKey":"[M]","display":"Male","icon":"<img src='//pfq-static.com/img/pkmn/gender_m.png'>"
+            "searchKey":"[M]","display":"Male","icon":"<img src='https://r2.pokefarm.com/img/pkmn/gender_m.png?t=1401213006'>"
         },"findFemale":{
-            "searchKey":"[F]","display":"Female","icon":"<img src='//pfq-static.com/img/pkmn/gender_f.png'>"
+            "searchKey":"[F]","display":"Female","icon":"<img src='https://r2.pokefarm.com/img/pkmn/gender_f.png?t=1401213007'>"
         },"findNoGender":{
-            "searchKey":"[N]","display":"Genderless","icon":"<img src='//pfq-static.com/img/pkmn/gender_n.png'>"
+            "searchKey":"[N]","display":"Genderless","icon":"<img src='https://r2.pokefarm.com/img/pkmn/gender_n.png?t=1401213004'>"
         },"findTotem":{
-            "searchKey":"[TOTEM]","display":"Totem","icon":"<img src='//pfq-static.com/img/pkmn/totem.png/'>"
-        },"findLegendary":{
-            "searchKey":"","display":"Legendary","icon":"<img src='//pfq-static.com/img/pkmn/pkmn.png'>"
+            "searchKey":"[TOTEM]","display":"Totem","icon":"<img src='https://r2.pokefarm.com/img/pkmn/totem.png?t=1658053432/'>"
         }
     };
 
     // CSS files
-    static CORE_CSS = `#announcements li[data-name=QoL],input[type=checkbox].qolsetting:enabled,input[type=radio].qolsetting:enabled{cursor:pointer}.qolB64Output{border:1px solid;margin-bottom:.5em;max-height:100px;overflow-y:auto;padding:3px;user-select:all;word-break:break-all}.daycarefoundme,.dojofoundme,.labfoundme,.privatefoundme,.publicfoundme,.shelterfoundme img{filter:drop-shadow(0 0 6px #ffff77) drop-shadow(0 0 6px #ffff77) drop-shadow(0 0 6px #ffff77)}#qolMassSelect{margin:1rem 0}.qolModal>h3:first-child a{color:inherit;float:right}.qolCollapse h3{font-size:100%;padding:2px}.qolTooltip{border-bottom:1px dotted}`;
-    static FIELDS_CSS = `#fieldorder{border-radius:4px;line-height:18pt;margin:16px auto;max-width:600px;padding:4px;position:relative;text-align:center}#fieldorder label{white-space:nowrap}#fieldsearch{margin:16px auto;max-width:600px;position:relative}#pokemonclickcount.unclicked{color:#a30323}#pokemonclickcount.clicked{color:#059121}.qolFieldBerrySort .fieldmon{margin:-10px!important;top:45%!important;transition:none!important}.qolFieldBerrySort .fieldmon>img.big{animation:none!important;padding:25px!important}.qolFieldBerrySort .fieldmon[data-flavour^=any],.qolFieldBerrySort .fieldmon[data-flavour^=sour]{left:0!important}.qolFieldBerrySort .fieldmon[data-flavour^=spicy]{left:20%!important}.qolFieldBerrySort .fieldmon[data-flavour^=dry]{left:40%!important}.qolFieldBerrySort .fieldmon[data-flavour^=sweet]{left:60%!important}.qolFieldBerrySort .fieldmon[data-flavour^=bitter]{left:80%!important}.mq2 .qolFieldBerrySort .fieldmon{margin:-10px 2%!important;overflow:hidden;width:16%}.mq2 .qolFieldBerrySort .fieldmon>img.small{animation:none!important;margin-left:-13px!important;padding:50%!important}.qolFieldStack .fieldmon{left:40%!important;margin:-10px!important;top:35%!important;transition:none!important}.qolFieldStack .fieldmon>img{animation:none!important;padding:40px!important}.qolFieldStackMax>div.field>.fieldmon{height:100%!important;left:0!important;margin:0!important;padding-left:40%!important;top:0!important;transition:none!important;width:60%!important}.qolFieldStackMax>div.field>.fieldmon .small{display:none!important}.qolFieldStackMax>div.field>.fieldmon .big{animation:none!important;display:block!important}.qolFieldGrid .field{background-size:cover!important;display:flex!important;display:grid;flex-flow:row wrap;grid-template-columns:repeat(8,12.5%);grid-template-rows:repeat(5,69px);min-height:345px;padding-top:0!important}.qolFieldGrid .field .fieldmon{align-items:center;display:inline-flex;flex:1 1 12.5%;justify-content:center;margin:0!important;position:static!important}.qolFieldGrid .field .fieldmon>img{animation:none!important;max-height:70px;max-width:75px}.mq25 .qolFieldGrid .field{grid-template-rows:repeat(5,36px);min-height:180px}.qolSelectFlavour{display:none}.qolFlavourShown~#qolMassSelect .qolSelectFlavour{display:inline}.qolFlavourShown~#qolMassSelect .qolSelectGender,.qolNatureShown~#qolMassSelect .qolSelectGender{display:none}#tooltipenable{margin:16px auto;max-width:600px;position:relative}.qolPrivateField .qolHideTooltips .fieldmon.tooltip_trigger:not(.selected)+.tooltip_content,.qolPublicField .qolHideTooltips .fieldmon.tooltip_trigger:not(.lock)+.tooltip_content{display:none!important}`;
-    static SEARCH_CSS = `.searchChecks>div{box-sizing:border-box;display:inline-block;padding:3px;width:33%}.searchChecks>div label{white-space:nowrap}#shelterupgrades .searchChecks>div,.mq2 .searchChecks>div{width:50%}.qolQuickSearchBlock{margin:.5rem 0}.qolQuickSearchBlock[data-type=quickNatureSearch] .pkmnState{display:none}.qolQuickSearchBlock .qolTooltip{display:inline-block;margin-left:5px}.qolQuickSearchBlock .qolTooltip img{vertical-align:middle}.qolQuickSearchInputs{column-gap:6px;display:flex}.qolQuickSearchInputs input,.qolQuickSearchInputs select{flex-grow:1}.qolQuickSearchIcons{column-gap:6px;display:flex;margin-top:.5rem}.qolQuickSearchIcons label{border-radius:3px;display:inline-block;padding:3px}.qolQuickSearchIcons label input[type=checkbox]{cursor:pointer}.qolQuickSearchIcons label.hatched div{display:inline-block;height:16px;width:18px}.qolQuickSearchIcons label.hatched div img{left:-2px;position:relative;top:-8px;vertical-align:text-top}`;
+    static CORE_CSS = `#announcements li[data-name=QoL],input[type=checkbox].qolsetting:enabled,input[type=radio].qolsetting:enabled{cursor:pointer}.qolB64Output{user-select:all;word-break:break-all;border:1px solid;padding:3px;max-height:100px;overflow-y:auto;margin-bottom:.5em}.daycarefoundme,.dojofoundme,.labfoundme,.privatefoundme,.publicfoundme,.shelterfoundme img{filter:drop-shadow(0 0 6px #ffff77) drop-shadow(0 0 6px #ffff77) drop-shadow(0 0 6px #ffff77)}#qolMassSelect{margin:1rem 0}.qolModal>h3:first-child a{float:right;color:inherit}.qolCollapse h3{padding:2px;font-size:100%}.qolTooltip{border-bottom:1px dotted}`;
+    static FIELDS_CSS = `#fieldorder{margin:16px auto;padding:4px;border-radius:4px;max-width:600px;position:relative;text-align:center;line-height:18pt}#fieldorder label{white-space:nowrap}#fieldsearch{margin:16px auto;max-width:600px;position:relative}#pokemonclickcount.unclicked{color:#a30323}#pokemonclickcount.clicked{color:#059121}.qolFieldBerrySort .fieldmon{top:45%!important;margin:-10px!important;transition:none!important}.qolFieldBerrySort .fieldmon>img.big{animation:none!important;padding:25px!important}.qolFieldBerrySort .fieldmon[data-flavour^=any],.qolFieldBerrySort .fieldmon[data-flavour^=sour]{left:0!important}.qolFieldBerrySort .fieldmon[data-flavour^=spicy]{left:20%!important}.qolFieldBerrySort .fieldmon[data-flavour^=dry]{left:40%!important}.qolFieldBerrySort .fieldmon[data-flavour^=sweet]{left:60%!important}.qolFieldBerrySort .fieldmon[data-flavour^=bitter]{left:80%!important}.mq2 .qolFieldBerrySort .fieldmon{width:16%;margin:-10px 2%!important;overflow:hidden}.mq2 .qolFieldBerrySort .fieldmon>img.small{animation:none!important;padding:50%!important;margin-left:-13px!important}.qolFieldStack .fieldmon{left:40%!important;top:35%!important;margin:-10px!important;transition:none!important}.qolFieldStack .fieldmon>img{animation:none!important;padding:40px!important}.qolFieldStackMax>div.field>.fieldmon{transition:none!important;left:0!important;top:0!important;margin:0!important;width:60%!important;height:100%!important;padding-left:40%!important}.qolFieldStackMax>div.field>.fieldmon .small{display:none!important}.qolFieldStackMax>div.field>.fieldmon .big{animation:none!important;display:block!important}.qolFieldGrid .field{background-size:cover!important;min-height:345px;display:flex!important;flex-flow:row wrap;display:grid;grid-template-columns:repeat(8,12.5%);grid-template-rows:repeat(5,69px);padding-top:0!important}.qolFieldGrid .field .fieldmon{margin:0!important;position:static!important;flex:1 1 12.5%;display:inline-flex;justify-content:center;align-items:center}.qolFieldGrid .field .fieldmon>img{max-width:75px;max-height:70px;animation:none!important}.mq25 .qolFieldGrid .field{min-height:180px;grid-template-rows:repeat(5,36px)}.qolSelectFlavour{display:none}.qolFlavourShown~#qolMassSelect .qolSelectFlavour{display:inline}.qolFlavourShown~#qolMassSelect .qolSelectGender,.qolNatureShown~#qolMassSelect .qolSelectGender{display:none}#tooltipenable{max-width:600px;position:relative;margin:16px auto}.qolPrivateField .qolHideTooltips .fieldmon.tooltip_trigger:not(.selected)+.tooltip_content,.qolPublicField .qolHideTooltips .fieldmon.tooltip_trigger:not(.lock)+.tooltip_content{display:none!important}`;
+    static SEARCH_CSS = `.searchChecks>div{width:33%;display:inline-block;padding:3px;box-sizing:border-box}.searchChecks>div label{white-space:nowrap}#shelterupgrades .searchChecks>div,.mq2 .searchChecks>div{width:50%}.qolQuickSearchBlock{margin:.5rem 0}.qolQuickSearchBlock[data-type=quickNatureSearch] .pkmnState{display:none}.qolQuickSearchBlock .qolTooltip{display:inline-block;margin-left:5px}.qolQuickSearchBlock .qolTooltip img{vertical-align:middle}.qolQuickSearchInputs{display:flex;column-gap:6px}.qolQuickSearchInputs input,.qolQuickSearchInputs select{flex-grow:1}.qolQuickSearchIcons{display:flex;column-gap:6px;margin-top:.5rem}.qolQuickSearchIcons label{display:inline-block;border-radius:3px;padding:3px}.qolQuickSearchIcons label input[type=checkbox]{cursor:pointer}.qolQuickSearchIcons label.hatched div{display:inline-block;height:16px;width:18px}.qolQuickSearchIcons label.hatched div img{vertical-align:text-top;position:relative;top:-8px;left:-2px}`;
     static DOJO_CSS = `.dojoperfectstat{font-weight:700;text-decoration:underline}`;
     static FISHING_CSS = `#fishing button[data-reel].shake{padding:20px}.qolSelectGender{display:none}`;
-    static FORGE_CSS = `.badgelist>table>tbody>tr>td>.itemtooltip{margin-top:-28px;position:relative}.badgelist>table>tbody>tr>td>p{margin-block-end:0;margin-block-start:0}.qolBadges{border-collapse:collapse}.qolBadgesTop td{border-top:1px solid}.qolBadgesBot td:first-of-type img{margin-right:5px;vertical-align:middle}`;
-    static HUB_CSS = `.qolHubModal>div>.panel{margin-bottom:1em}.qolHubModal>div>.panel>div>p:first-child{margin-top:.25em}.qolHubModal textarea{box-sizing:border-box;width:100%}#qolConsoleContent{word-break:break-all}#qolHubSettings ul{margin:0}#qolHubSettings label{display:inline-block;margin-bottom:.25em}#glowColourPreview{background-color:#ff7;border:1px solid;display:inline-block;height:1rem;margin-left:.5rem;vertical-align:middle;width:3rem}`;
+    static FORGE_CSS = `.badgelist>table>tbody>tr>td>.itemtooltip{position:relative;margin-top:-28px}.badgelist>table>tbody>tr>td>p{margin-block-start:0;margin-block-end:0}.qolBadges{border-collapse:collapse}.qolBadgesTop td{border-top:1px solid}.qolBadgesBot td:first-of-type img{vertical-align:middle;margin-right:5px}`;
+    static HUB_CSS = `.qolHubModal>div>.panel{margin-bottom:1em}.qolHubModal>div>.panel>div>p:first-child{margin-top:.25em}.qolHubModal textarea{width:100%;box-sizing:border-box}#qolConsoleContent{word-break:break-all}#qolHubSettings ul{margin:0}#qolHubSettings label{display:inline-block;margin-bottom:.25em}#glowColourPreview{margin-left:.5rem;height:1rem;width:3rem;background-color:#ff7;border:1px solid;display:inline-block;vertical-align:middle}`;
     static LAB_CSS = `#labsuccess{text-align:center}#labfound{padding-top:20px}.boldp{font-weight:700}`;
-    static PARTY_CSS = `#qolpartymod{padding:3px 3px 5px;text-align:center}#qolpartymod label{white-space:nowrap}.qolPartyCustomParty{--multiuser-button-height:60pt;--multiuser-border-radius:8px}.qolPartyCustomParty h1{align-items:center;display:flex;justify-content:center}.qolPartyCustomParty #partybox{padding-top:calc(var(--multiuser-button-height) + 1em);position:relative}.qolPartyCustomParty #partybox .party{box-shadow:none}.qolPartyCustomParty #partybox .party>div{position:static}.qolPartyCustomParty #partybox .action{height:auto!important;left:0;min-height:0;position:absolute;top:0;width:100%}.qolPartyCustomParty #partybox .action>a,.qolPartyCustomParty #partybox .action>div{line-height:var(--multiuser-button-height);margin:0;min-height:var(--multiuser-button-height);padding:0}.qolPartyCustomParty #partybox .action .berrybuttons>a{box-sizing:border-box;height:100%!important;line-height:var(--multiuser-button-height)!important;width:100%}.qolPartyCustomParty #partybox .action>a{align-items:center;box-sizing:border-box;display:flex!important;justify-content:center}.qolPartyCustomParty #partybox .action.working,.qolPartyCustomParty #partybox .action:empty,.qolPartyCustomParty #partybox .action>table,.qolPartyCustomParty #partybox .berrybuttons>.tooltip_content{display:none}.qolPartyCustomParty #partybox .party>div:hover>.action a[data-berry]:after{border-color:transparent}.qolPartyCustomParty #partybox .showcase .berrybuttons>a{display:inline-block;position:absolute;text-align:center;width:100%}.qolPartyCustomParty #partybox .showcase .berrybuttons>a img{display:inline-block!important;vertical-align:middle}.qolPartyCustomParty.qolStackMore .qolGetMore,.qolPartyCustomParty.qolStackNext .qolGoNext{height:var(--multiuser-button-height);left:0;line-height:var(--multiuser-button-height);margin:0;padding:0;position:absolute;top:0;width:100%;z-index:1}.qolPartyCustomParty.qolHideParty .party{border:none;height:0;overflow:hidden;padding:0}.qolPartyCustomParty.qolHideParty .mu_navlink.toggle{display:none!important}.qolPartyCustomParty.qolCompactParty #partybox .party>div{background:transparent;border:none;margin-bottom:20px;padding:0;width:unset}.qolPartyCustomParty.qolCompactParty #partybox .party .expbar,.qolPartyCustomParty.qolCompactParty #partybox .party .name{display:none}.qolPartyCustomParty.qolCompactParty #partybox .party .pkmn a.qolCompactLink{display:block;height:100%;left:0;position:absolute;top:0;width:100%;z-index:1}.qolPartyCustomParty.qolHideFieldButton .fieldslink,.qolPartyCustomParty.qolHideModeChecks #partybox>label,.qolPartyCustomParty.qolHideTrainerCard #trainercard,.qolPartyCustomParty.qolHideUserName h1{display:none}.qolPartyCustomParty.qolHideTrainerCard #profilebox:not(:has(#accint-button)){display:none}.qolPartyCustomParty .party .action a{z-index:3}.qolPartyCustomParty .showcase .action a{z-index:2}.mq2 .qolPartyCustomParty #partybox .party>div,.multi-compact .qolPartyCustomParty #partybox .party>div{display:inline-block}.mq2 .qolPartyCustomParty #partybox .party>div .pkmn,.multi-compact .qolPartyCustomParty #partybox .party>div .pkmn{margin-right:0}.qolPartyCustomParty #partybox .party .action a,.qolPartyHideAll #partybox .party .action a,.qolPartyHideDislike #partybox .party .action a,.qolPartyNiceTable #partybox .party .action a{display:none;position:absolute;width:100%}.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyCustomParty #partybox .party .action>a,.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyHideAll #partybox .party .action>a,.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyHideDislike #partybox .party .action>a,.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyNiceTable #partybox .party .action>a{display:inline-block}.qolPartyCustomParty #partybox .party .working .berrybuttons,.qolPartyHideAll #partybox .party .working .berrybuttons,.qolPartyHideDislike #partybox .party .working .berrybuttons,.qolPartyNiceTable #partybox .party .working .berrybuttons{opacity:.3}.qolPartyCustomParty .loading,.qolPartyHideAll .loading,.qolPartyHideDislike .loading,.qolPartyNiceTable .loading{user-select:none}.qolPartyHideAll #partybox .party>div>:not(.action),.qolPartyHideAll .tooltip_content,.qolPartyNiceTable #partybox .party>div>:not(.action),.qolPartyNiceTable .tooltip_content{display:none}.qolPartyNiceTable #profilepage #partybox .party{box-shadow:none;width:250px}.qolPartyNiceTable #profilepage #partybox .party>div{border-radius:0;border-width:1px 1px 0;width:210px}.qolPartyNiceTable #profilepage #partybox .party>div:first-child{border-radius:6px 6px 0 0}.qolPartyNiceTable #profilepage #partybox .party>div:nth-child(6){border-bottom-width:1px;border-radius:0 0 6px 6px}.mq2 .qolPartyCustomParty #partybox:not(.swap-panels) .showcase,.mq2 .qolPartyHideAll #partybox:not(.swap-panels) .showcase,.qolHideShowcase #partybox:not(.swap-panels) .showcase{border:none;display:flex!important;height:0;margin:0;overflow:hidden;padding:0}.mq2 .qolPartyCustomParty .showcase:not(:empty)+.mu_navlink.toggle,.mq2 .qolPartyHideAll .showcase:not(:empty)+.mu_navlink.toggle,.qolHideShowcase .showcase:not(:empty)+.mu_navlink.toggle{display:block!important}.mq2 .qolPartyCustomParty #partybox.swap-panels>.party,.mq2 .qolPartyHideAll #partybox.swap-panels>.party,.qolHideShowcase #partybox.swap-panels>.party{height:0;margin:0;overflow:hidden}.qolPartyHideAll #profilepage #partybox .party{box-shadow:none}.qolPartyHideAll #profilepage #partybox .party>div{background:transparent;border:none;height:0;overflow:hidden;padding:0;position:unset;width:0}.qolPartyHideAll .party .action,.qolPartyHideAll .party .action .berrybuttons,.qolPartyHideAll .showcase .action,.qolPartyHideAll .showcase .action .berrybuttons{height:0;position:unset!important}.qolPartyHideAll .party .action a,.qolPartyHideAll .showcase .action a{margin-left:10px;overflow:hidden;padding:3px;position:absolute;width:112px!important}.qolPartyHideAll .party .action .berrybuttons a,.qolPartyHideAll .showcase .action .berrybuttons a{border-radius:8px;padding:5px}.qolPartyHideAll .party .action table,.qolPartyHideAll .showcase .action table{display:none}.qolPartyHideAll .compact-view-toggle+label{display:inline-block;margin:0 4px 8px}.qolPartyHideAll #profilebox,.qolPartyHideAll #trainerimage,.qolPartyHideAll .fieldslink,.qolPartyHideAll .showcase+.mu_navlink.toggle,.qolPartyHideAll .working{display:none!important}`;
-    static SHELTER_CSS = `#sheltersuccess{text-align:center}#shelterfound{padding-top:20px}.qolshelterareagrid{display:flex!important;display:grid!important;flex-direction:row;flex-flow:row wrap;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,70px);min-height:350px}.qolshelterareagrid .pokemon{align-items:center;display:inline-block!important;display:inline-flex!important;flex:1 1 16%;justify-content:center;position:static!important}.qolshelterareagrid .pokemon img{max-height:100%;max-width:100%}.qolshelterareagrid .tooltip_content{bottom:0;position:absolute!important;transform:translateY(100%)}.qolshelterareagrid:before{display:none!important}.mq2 .qolshelterareagrid:not(.qolshelterarealarge),.qolshelterareasmall{grid-template-rows:repeat(5,35px);min-height:175px}.qolshelterarealarge .pokemon .big{display:block!important}.qolshelterarealarge .pokemon .small,.qolshelterareasmall .pokemon .big{display:none!important}.qolshelterareasmall .pokemon .small{display:block!important}`;
-    static DEMO_CSS = '#thisisanexample {\n    color: yellow;\n}\n\n.thisisalsoanexample {\n    background-color: blue!important;\n}\n\nhappycssing {\n    display: absolute;\n}';
+    static PARTY_CSS = `#qolpartymod{text-align:center;padding:3px 3px 5px}#qolpartymod label{white-space:nowrap}.qolPartyCustomParty{--multiuser-button-height:60pt;--multiuser-border-radius:8px}.qolPartyCustomParty h1{display:flex;justify-content:center;align-items:center}.qolPartyCustomParty #partybox{position:relative;padding-top:calc(var(--multiuser-button-height) + 1em)}.qolPartyCustomParty #partybox .party{box-shadow:none}.qolPartyCustomParty #partybox .party>div{position:static}.qolPartyCustomParty #partybox .action{position:absolute;min-height:0;height:auto!important;top:0;left:0;width:100%}.qolPartyCustomParty #partybox .action>a,.qolPartyCustomParty #partybox .action>div{padding:0;margin:0;min-height:var(--multiuser-button-height);line-height:var(--multiuser-button-height)}.qolPartyCustomParty #partybox .action .berrybuttons>a{box-sizing:border-box;height:100%!important;width:100%;line-height:var(--multiuser-button-height)!important}.qolPartyCustomParty #partybox .action>a{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box}.qolPartyCustomParty #partybox .action.working,.qolPartyCustomParty #partybox .action:empty,.qolPartyCustomParty #partybox .action>table,.qolPartyCustomParty #partybox .berrybuttons>.tooltip_content{display:none}.qolPartyCustomParty #partybox .party>div:hover>.action a[data-berry]:after{border-color:transparent}.qolPartyCustomParty #partybox .showcase .berrybuttons>a{display:inline-block;position:absolute;width:100%;text-align:center}.qolPartyCustomParty #partybox .showcase .berrybuttons>a img{display:inline-block!important;vertical-align:middle}.qolPartyCustomParty.qolStackMore .qolGetMore,.qolPartyCustomParty.qolStackNext .qolGoNext{z-index:1;position:absolute;top:0;left:0;width:100%;height:var(--multiuser-button-height);line-height:var(--multiuser-button-height);margin:0;padding:0}.qolPartyCustomParty.qolHideParty .party{height:0;overflow:hidden;padding:0;border:none}.qolPartyCustomParty.qolHideParty .mu_navlink.toggle{display:none!important}.qolPartyCustomParty.qolCompactParty #partybox .party>div{width:unset;border:none;background:transparent;padding:0;margin-bottom:20px}.qolPartyCustomParty.qolCompactParty #partybox .party .expbar,.qolPartyCustomParty.qolCompactParty #partybox .party .name{display:none}.qolPartyCustomParty.qolCompactParty #partybox .party .pkmn a.qolCompactLink{width:100%;height:100%;display:block;position:absolute;top:0;left:0;z-index:1}.qolPartyCustomParty.qolHideFieldButton .fieldslink,.qolPartyCustomParty.qolHideModeChecks #partybox>label,.qolPartyCustomParty.qolHideTrainerCard #trainercard,.qolPartyCustomParty.qolHideUserName h1{display:none}.qolPartyCustomParty.qolHideTrainerCard #profilebox:not(:has(#accint-button)){display:none}.qolPartyCustomParty .party .action a{z-index:3}.qolPartyCustomParty .showcase .action a{z-index:2}.mq2 .qolPartyCustomParty #partybox .party,.multi-compact .qolPartyCustomParty #partybox .party{grid-template-columns:repeat(6,16.66667%)}.mq2 .qolPartyCustomParty #partybox .party>div,.multi-compact .qolPartyCustomParty #partybox .party>div{display:inline-block}.mq2 .qolPartyCustomParty #partybox .party>div .pkmn,.multi-compact .qolPartyCustomParty #partybox .party>div .pkmn{margin-right:0}.qolPartyCustomParty #partybox .party .action a,.qolPartyHideAll #partybox .party .action a,.qolPartyHideDislike #partybox .party .action a,.qolPartyNiceTable #partybox .party .action a{display:none;position:absolute;width:100%}.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyCustomParty #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyCustomParty #partybox .party .action>a,.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyHideAll #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyHideAll #partybox .party .action>a,.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyHideDislike #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyHideDislike #partybox .party .action>a,.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=any] a[data-berry=aspear],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=bitter]>a[data-berry=rawst],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=dry]>a[data-berry=chesto],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=sour]>a[data-berry=aspear],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=spicy]>a[data-berry=cheri],.qolPartyNiceTable #partybox .party .action .berrybuttons[data-up=sweet]>a[data-berry=pecha],.qolPartyNiceTable #partybox .party .action>a{display:inline-block}.qolPartyCustomParty #partybox .party .working .berrybuttons,.qolPartyHideAll #partybox .party .working .berrybuttons,.qolPartyHideDislike #partybox .party .working .berrybuttons,.qolPartyNiceTable #partybox .party .working .berrybuttons{opacity:.3}.qolPartyCustomParty .loading,.qolPartyHideAll .loading,.qolPartyHideDislike .loading,.qolPartyNiceTable .loading{user-select:none}.qolPartyHideAll #partybox .party>div>:not(.action),.qolPartyHideAll .tooltip_content,.qolPartyNiceTable #partybox .party>div>:not(.action),.qolPartyNiceTable .tooltip_content{display:none}.qolPartyNiceTable #profilepage #partybox .party{width:250px;box-shadow:none}.qolPartyNiceTable #profilepage #partybox .party>div{width:210px;border-radius:0;border-width:1px 1px 0}.qolPartyNiceTable #profilepage #partybox .party>div:first-child{border-radius:6px 6px 0 0}.qolPartyNiceTable #profilepage #partybox .party>div:nth-child(6){border-radius:0 0 6px 6px;border-bottom-width:1px}.mq2 .qolPartyCustomParty #partybox:not(.swap-panels) .showcase,.mq2 .qolPartyHideAll #partybox:not(.swap-panels) .showcase,.qolHideShowcase #partybox:not(.swap-panels) .showcase{display:flex!important;height:0;overflow:hidden;margin:0;padding:0;border:none}.mq2 .qolPartyCustomParty .showcase:not(:empty)+.mu_navlink.toggle,.mq2 .qolPartyHideAll .showcase:not(:empty)+.mu_navlink.toggle,.qolHideShowcase .showcase:not(:empty)+.mu_navlink.toggle{display:block!important}.mq2 .qolPartyCustomParty #partybox.swap-panels>.party,.mq2 .qolPartyHideAll #partybox.swap-panels>.party,.qolHideShowcase #partybox.swap-panels>.party{height:0;overflow:hidden;margin:0}.qolPartyHideAll #profilepage #partybox .party{box-shadow:none}.qolPartyHideAll #profilepage #partybox .party>div{background:transparent;border:none;position:unset;height:0;width:0;padding:0;overflow:hidden}.qolPartyHideAll .party .action,.qolPartyHideAll .party .action .berrybuttons,.qolPartyHideAll .showcase .action,.qolPartyHideAll .showcase .action .berrybuttons{height:0;position:unset!important}.qolPartyHideAll .party .action a,.qolPartyHideAll .showcase .action a{position:absolute;width:112px!important;margin-left:10px;overflow:hidden;padding:3px}.qolPartyHideAll .party .action .berrybuttons a,.qolPartyHideAll .showcase .action .berrybuttons a{padding:5px;border-radius:8px}.qolPartyHideAll .party .action table,.qolPartyHideAll .showcase .action table{display:none}.qolPartyHideAll .compact-view-toggle+label{margin:0 4px 8px;display:inline-block}.qolPartyHideAll #profilebox,.qolPartyHideAll #trainerimage,.qolPartyHideAll .fieldslink,.qolPartyHideAll .showcase+.mu_navlink.toggle,.qolPartyHideAll .working{display:none!important}`;
+    static SHELTER_CSS = `#sheltersuccess{text-align:center}#shelterfound{padding-top:20px}.qolshelterareagrid{min-height:350px;display:flex!important;flex-direction:row;flex-flow:row wrap;display:grid!important;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,70px)}.qolshelterareagrid .pokemon{position:static!important;flex:1 1 16%;display:inline-block!important;display:inline-flex!important;justify-content:center;align-items:center}.qolshelterareagrid .pokemon img{max-width:100%;max-height:100%}.qolshelterareagrid .tooltip_content{position:absolute!important;bottom:0;transform:translateY(100%)}.qolshelterareagrid:before{display:none!important}.mq2 .qolshelterareagrid:not(.qolshelterarealarge),.qolshelterareasmall{min-height:175px;grid-template-rows:repeat(5,35px)}.qolshelterarealarge .pokemon .big{display:block!important}.qolshelterarealarge .pokemon .small,.qolshelterareasmall .pokemon .big{display:none!important}.qolshelterareasmall .pokemon .small{display:block!important}`;
+    static DEMO_CSS = '#thisisanexample {\n    color: yellow;\n}\n\n.thisisalsoanexample {\n    background-color: blue!important;\n}';
 
     // HTML files
-    static EVOLVE_FAST_HTML = `<ul class="qolEvolveTypeList"><li class="expandlist"><h3 class="slidermenu">Normal</h3><ul class="normal 0 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Fire</h3><ul class="Fire 1 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Water</h3><ul class="Water 2 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Electric</h3><ul class="Electric 3 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Grass</h3><ul class="Grass 4 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Ice</h3><ul class="Ice 5 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Fighting</h3><ul class="Fighting 6 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Poison</h3><ul class="Poison 7 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Ground</h3><ul class="Ground 8 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Flying</h3><ul class="Flying 9 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Psychic</h3><ul class="Psychic 10 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Bug</h3><ul class="Bug 11 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Rock</h3><ul class="Rock 12 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Ghost</h3><ul class="Ghost 13 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Dragon</h3><ul class="Dragon 14 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Dark</h3><ul class="Dark 15 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Steel</h3><ul class="Steel 16 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Fairy</h3><ul class="Fairy 17 qolChangeLogContent"></ul></li><br><li class="expandlist"><h3 class="slidermenu">Unknown Types</h3><ul class="Unknown 18 qolChangeLogContent"></ul></li></ul>`;
-    static FARM_EVOLVE_HTML = `<label id="qolevolvenormal"><input type="button" class="qolsortnormal" value="Normal list"></label> <label id="qolchangesletype"><input type="button" class="qolsorttype" value="Sort on types"></label> <label id="qolsortevolvename"><input type="button" class="qolsortname" value="Sort on name"></label> <label id="qolevolvenew"><input type="button" class="qolsortnew" value="New dex entry"></label>`;
-    static FIELD_SEARCH_HTML = `<div id="fieldsearch" class="panel accordion qolCollapse"><h3><a href="#">Advanced Field search <svg viewBox="-6 -6 12 12" width="16" height="16" class="acctoggle"><polygon fill="currentColor" points="-2,-4 4,0 -2,4"></polygon></svg></a></h3><div style="display:none;"><p>Check the boxes of Pokemon you wish to find in this field! You can select multiple checkboxes at once and it will notify you whenever it will find the types of Pokemons you selected!</p><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldShiny">Shiny</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldAlbino">Albino</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMelanistic">Melanistic</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldPrehistoric">Prehistoric</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldDelta">Delta</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMega">Mega</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldLegend">Legendary</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldStarter">Starter</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldCustomSprite">Custom Sprite</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldItem">Holds Item</label></div></div><h4>Search on type</h4><p>Select which types of Pokemon you wish to find</p><input type="button" value="Add type" id="addFieldTypeSearch"><div id="fieldTypes"><div class="0"></div></div><h4>Search on nature</h4><p>Select which natures of Pokemon you wish to find</p><input type="button" value="Add nature" id="addFieldNatureSearch"><div id="natureTypes"><div class="0"></div></div><h4>Search on egg group</h4><p>Select which egg groups you wish to find</p><input type="button" value="Add egg group" id="addFieldEggGroupSearch"><div id="eggGroupTypes"><div class="0"></div></div><h4>Search on gender</h4><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMale">Male</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldFemale">Female</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldNoGender">Genderless</label></div></div><h4>Search Keys</h4><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldName">Search name</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldSpecies">Search species</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldSearchItem">Search item name</label></div></div><p><input type="button" value="Add searchfield" id="addTextField"></p><div id="searchkeys"><div class="0"></div></div><p></p></div></div>`;
+    static FIELD_SEARCH_HTML = `<div id="fieldsearch" class="panel accordion qolCollapse"><h3><a href="#">Advanced Field search <svg viewBox="-6 -6 12 12" width="16" height="16" class="acctoggle"><polygon fill="currentColor" points="-2,-4 4,0 -2,4"></polygon></svg></a></h3><div style="display:none;"><p>Check the boxes of Pokemon you wish to find in this field! You can select multiple checkboxes at once and it will notify you whenever it will find the types of Pokemons you selected!</p><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldShiny">Shiny</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldAlbino">Albino</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMelanistic">Melanistic</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldPrehistoric">Prehistoric</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldDelta">Delta</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMega">Mega</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldLegend">Legendary</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldStarter">Starter</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldCustomSprite">Custom Sprite</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldItem">Holds Item</label></div></div><h4>Search on type</h4><p>Select which types of Pokemon you wish to find</p><input type='button' value='Add type' id='addFieldTypeSearch'><div id="fieldTypes"><div class='0'></div></div><h4>Search on nature</h4><p>Select which natures of Pokemon you wish to find</p><input type='button' value='Add nature' id='addFieldNatureSearch'><div id="natureTypes"><div class='0'></div></div><h4>Search on egg group</h4><p>Select which egg groups you wish to find</p><input type='button' value='Add egg group' id='addFieldEggGroupSearch'><div id="eggGroupTypes"><div class='0'></div></div><h4>Search on gender</h4><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldMale">Male</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldFemale">Female</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldNoGender">Genderless</label></div></div><h4>Search Keys</h4><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldName">Search name</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldSpecies">Search species</label></div><div><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldSearchItem">Search item name</label></div></div><p><input type='button' value='Add searchfield' id='addTextField'><div id="searchkeys"><div class='0'></div></div></p></div></div>`;
     static FIELD_SORT_HTML = `<div id="fieldorder"><label><input type="radio" class="qolsetting" data-group="QoLPublicField" name="fieldSort" value="none"> None</label> <label><input type="radio" class="qolsetting" data-group="QoLPublicField" name="fieldSort" value="grid"> Align to grid</label> <label><input type="radio" class="qolsetting" data-group="QoLPublicField" name="fieldSort" value="berry"> Sort by berries</label> <label><input type="radio" class="qolsetting" data-group="QoLPublicField" name="fieldSort" value="stack"> Stack all</label> <label><input type="checkbox" class="qolsetting" data-group="QoLPublicField" name="fieldClickCount"> Click counter</label> <label><input type="checkbox" class="qolsetting" data-group="QoLPublicField" name="maxStack"> Maximise stacked click zone</label></div>`;
     static FIELD_TOOLTIP_HTML = `<div id="tooltipenable" class="panel accordion qolCollapse"><h3><a href="#">Tooltip Settings <svg viewBox="-6 -6 12 12" width="16" height="16" class="acctoggle"><polygon fill="currentColor" points="-2,-4 4,0 -2,4"></polygon></svg></a></h3><div style="display:none;"><p><label><input type="checkbox" class="qolsetting qolfieldsetting" name="fieldHideHoverTooltips"> Hide hover tooltip</label><br><span>Prevents tooltips from appearing when hovered. Tooltips will still appear when the Pokemon is selected by clicking/tapping.</span></p></div></div>`;
-    static LAB_OPTIONS_HTML = `<div id="labCustomSearch" class="center"><p class="boldp">Egg type search</p><p>Select which egg types you would like to find in the lab. You can select multiple!</p><input type="checkbox" class="qolsetting" data-key="findTypeEgg">Egg types <input type="button" value="Add typesearch" id="addLabTypeList"><div id="labTypes"><div class="0"></div></div><p class="boldp">Egg custom search</p><p>Add the pokemon name or Img code (complete link starting from //pfq..) that you would like to find in the lab in a searchfield. You can select multiple!</p><input type="checkbox" class="qolsetting" data-key="customEgg">Custom Egg <input type="button" value="Add searchfield" id="addLabSearch"><div id="searchkeys"><div class="0"></div></div></div>`;
-    static MASS_SELECT_HTML = `<div id="qolMassSelect"><label id="selectall"><input id="selectallcheckbox" type="checkbox">Select all</label> <label id="selectallmale" class="qolSelectGender"><input id="selectallmalecheckbox" type="checkbox">Select Male</label> <label id="selectallfemale" class="qolSelectGender"><input id="selectallfemalecheckbox" type="checkbox">Select Female</label> <label id="selectallgenderless" class="qolSelectGender"><input id="selectallgenderlesscheckbox" type="checkbox">Select Genderless</label> <label id="selectallany" class="qolSelectFlavour"><input id="selectallanycheckbox" type="checkbox">Select Any</label> <label id="selectallsour" class="qolSelectFlavour"><input id="selectallsourcheckbox" type="checkbox">Select Sour</label> <label id="selectallspicy" class="qolSelectFlavour"><input id="selectallspicycheckbox" type="checkbox">Select Spicy</label> <label id="selectalldry" class="qolSelectFlavour"><input id="selectalldrycheckbox" type="checkbox">Select Dry</label> <label id="selectallsweet" class="qolSelectFlavour"><input id="selectallsweetcheckbox" type="checkbox">Select Sweet</label> <label id="selectallbitter" class="qolSelectFlavour"><input id="selectallbittercheckbox" type="checkbox">Select Bitter</label></div>`;
+    static LAB_OPTIONS_HTML = `<div id="labCustomSearch" class="center"><p class='boldp'>Egg type search</p><p>Select which egg types you would like to find in the lab. You can select multiple!</p><input type="checkbox" class="qolsetting" data-key="findTypeEgg">Egg types <input type='button' value='Add typesearch' id='addLabTypeList'><div id="labTypes"><div class='0'></div></div><p class='boldp'>Egg custom search</p><p>Add the pokemon name or Img code (complete link starting from //pfq..) that you would like to find in the lab in a searchfield. You can select multiple!</p><input type="checkbox" class="qolsetting" data-key="customEgg">Custom Egg <input type='button' value='Add searchfield' id='addLabSearch'><div id="searchkeys"><div class='0'></div></div></div>`;
     static PARTY_MOD_HTML = `<div id="qolpartymod"><label><input type="radio" class="qolsetting" data-group="QoLMultiuser" name="partyModType" value="none"> None</label> <label><input type="radio" class="qolsetting" data-group="QoLMultiuser" name="partyModType" value="hideDislike"> Hide disliked</label> <label><input type="radio" class="qolsetting" data-group="QoLMultiuser" name="partyModType" value="niceTable"> Table view</label> <label><input type="radio" class="qolsetting" data-group="QoLMultiuser" name="partyModType" value="hideAll"> Hide all</label> <label><input type="radio" class="qolsetting" data-group="QoLMultiuser" name="partyModType" value="customParty"> Customize</label></div><div id="qolpartymodcustom" class="panel accordion qolCollapse" style="display:none;"><h3><a href="#">Custom options <svg viewBox="-6 -6 12 12" width="16" height="16" class="acctoggle"><polygon fill="currentColor" points="-2,-4 4,0 -2,4"></polygon></svg></a></h3><div style="display:none;"><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="stackNextButton">Stack next button</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="stackMoreButton">Stack get more button</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="showPokemon">Show pokemon</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="compactPokemon">Compact pokemon (if shown)</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="clickablePokemon">Clickable pokemon (if compact)</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="showTrainerCard">Show trainer card</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="showFieldButton">Show field button</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="showModeChecks">Show view mode checks</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="showUserName">Show user name</label></div><div class="customopt"><label><input type="checkbox" class="qolsetting" data-group="QoLMultiuser" name="hideShowcase">Hide showcase Pokemon</label></div></div></div>`;
-    static QOL_HUB_ICON_HTML = `<li data-name="QoL"><a title="QoL Settings" id="qolHubIcon"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAA3NCSVQICAjb4U/gAAABy1BMVEX///9AQEArKytAQEA5OTkuLkY7OzswMEAuOjo1NTw0QUEzODg6Pz9LS0tSUj08QEBpaT04QDxRVE0zNjxsbjxRRjRYSi9ATj5YTDI9WkNXWVFHRjc6TT9zczxDVT8/Z0VdUTJiY090dDo+VkFKYkBcXlViZFl1dmVEOS49XkRsbVdwcWJbhEY9aEdbgUZHOCxVdkVHOCxGXUF4dzaOj3NHOS0+bEhzsk5QQi+JiDmpqYdGOi5xrU52dTI9gE5tpUuKZSKIhSo2k1Y6V0KPjCeblyS5tR4zNjo0oFw0q180u2Q0vGQ0vmU0wWY1pl03OTw3nVo7fE48PUA9ek1EbkdIckdOTjZRUDdRVFdSPSlVV1pZWDRZi0pcUkVgmEtiYTFlTClmZk5zQxZ0QxZ2TCF2dUx3VyV7WSJ8cSmAzFKNcSeP5laQaB+Q6VeR6VeR6leflCKodRmveRexgR+1gx61rR22sBq3fxfBvRLFwRDFwRHFw0nFw4LLwxjLxRHe1RDf1RPj2BHj3Qjm2xLn4Qfn4iPn5bDo3RHq3xHq5Abr5Qbr6bLw5gz07QP79AH99x3+9wD/+AD/+R7/+UL/+lv/+nT/+nX/+5H//MC4cZZXAAAAR3RSTlMABAYICQsNEBYiJzI5Ojs8P0BPVWFifH+AhY2PkZWZqa2xtLW2tr3U2NnZ293g4eLi4+To6ers7/Dz8/b29vf7/P3+/v7+/oG7ISUAAAGDSURBVCiRY2CAAh4pNXV1NSkeBlTArmrVNgMI2qxU2ZHFhbS7p0+dMnnylKnTu7WFEOK8JtMmTYSCSdNMeGHirFr9E5FAvxYrVEKxdSIKaFWEiDNZTkQDlkxgCX43ILsTJtgFxG78YAml+om9ie7xYOEJqe5hfRPrlcASsrU9FVH+7i0giaaIIPeqnlpZsASna0djeGz0BLCO6Njwxg5XTojttu0dDWV1ldU1NdWVdWUNHe22UOcKOHZ0lGaVFANBSVZpR4ejAMyHIi7NBeXpkUCQXl7Q7CKCCBM+44yihOSkpOSEogxjPpTgVShKSwGCtCIFFGEWNlGHwhwgKHQQZWOBCysb6emoSItJWFhIiEmr6OgZKUMl5ANjsnNt5Jj19ZnlbHKzYwLloRKCTn4hmfnm4vr64ub5mSF+ToJQCUZdL+/guDwDQ0ODvLhgby9dRpglHGY+vgGh9qam9qEBvj5mHAhXcWnaeXo4W1s7e3jaaXKhOJhbUkZYQ0NYRpIbKgAAWVaJegCEZTUAAAAASUVORK5CYII=" alt="QoL Settings">QoL </a><!-- The QoL hub doesn't exist until opened; store custom errors here initially instead --><ul style="display: none;" id="qolConsoleHolder"></ul></li>`;
-    static QOL_HUB_HTML = `<p>Welcome to the user hub of the QoL userscript! Here you can adjust the script settings. If you need help or have suggestions, please visit the <a href="https://pokefarm.com/forum/thread/193472/Quality-of-Life-changes-UserScript">QoL's main thread</a>.</p><div class="panel"><h3>Main Settings</h3><div id="qolHubSettings"><p><b>Note</b>: Please refresh the page to see any changes made to these settings take effect.</p><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="partyMod"> <span>Party click mod</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="shelterEnable"> <span>Enable All Shelter QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLShelterFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLShelterFeatures" name="sort"> <span>Advanced Sorting</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="publicFieldEnable"> <span>Enable All Public Fields QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="sort"> <span>Advanced Sorting</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="tooltip"> <span>Tooltips</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="pkmnlinks"> <span>Pokemon Link List</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="privateFieldEnable"> <span>Enable All Private Fields QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="release"> <span>Multi-Select Controls (Move & Release)</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="tooltip"> <span>Tooltips</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="pkmnlinks"> <span>Pokemon Link List</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="enableDaycare"> <span>Highlight Breeding Matches</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="fishingEnable"> <span>Fishing Multi-Select Controls</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="easyEvolve"> <span>Easy evolving</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="labNotifier"> <span>Lab Notifier</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="dexFilterEnable"> <span>Multiple Types Filtering</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="condenseWishforge"> <span>Smaller Crafted Badges List</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="interactionsEnable"> <span>Interactions page (sent multi-link)</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="summaryEnable"> <span>Summary page (pkmnpanel code)</span></label></div><div><label><input type="checkbox" class="qolhubsetting" data-group="QoLSettings" name="dojoEnable"> <span>Dojo page (perfect stat highlight)</span></label></div><div><div>Search Pokemon glow colour<div id="glowColourPreview"></div></div><label><input type="text" class="qolsetting" data-group="QoLSettings" name="searchGlowColour"></label></div></div></div><div class="panel"><h3>Pokédex Settings</h3><div><p>If newly added Pokémon are not matching properly, your dex may be out of date. You can try clearing your cached dex to get the new data. If that doesn't help, the new Pokémon may not have been added yet - please report it in the QoL thread.</p><p>Date last updated: <span id="qolDexDate">[unknown]</span> <button type="button" id="clearCachedDex">Clear Cached Dex</button></p></div></div><div class="panel"><h3>Custom CSS</h3><div><p>Add your custom CSS! If you have an error in your CSS you won't get notified, so read your code carefully. Still doesn't work? Try: '!important'. The custom CSS is being loaded after the page loads, so it's possible that there will be a short delay before your CSS changes apply. Note: LESS formatting and skin color vars are not supported; if you're copying LESS-formatted code from a guide, you should <a href="https://lesscss.org/less-preview/" target="_blank">convert it to plain CSS first.</a></p><textarea id="qolcustomcss" rows="15" class="qolsetting" data-group="QoLSettings" name="customCss"></textarea></div></div><div class="panel"><h3>Setting Management</h3><div><p>You can reset some or all of the script settings here. If this script misbehaving after an update, this could help. Caution: You cannot undo this action.</p><p>Reset page settings:<br><!-- Option values correspond to the setting group keys --> <select id="qolHubResetSettingsSelect"><option value="None">None</option></select> <button type="button" id="resetPageSettings">Reset</button></p><p><button type="button" id="resetAllSettings">Reset ALL Settings</button></p><p></p><div>The QoL settings are stored in a cookie on your browser. You may be asked to post them when reporting bugs. <button type="button" id="qolExportSettings">Get settings</button><p></p><div id="qolStorageOutput" class="qolB64Output" style="display: none;"></div><p></p></div></div></div><div class="panel"><h3>Debugging</h3><div><div>Some QoL features may log problems or errors here. You may be asked about this when reporting bugs. <button type="button" id="qolErrorConsole">View errors</button></div><ul id="qolConsoleContent"></ul></div></div><p style="text-align: right"><button type="button" class="modalClose">Close</button></p>`;
-    static SHELTER_SEARCH_HTML = `<p>Enter search criteria below to highlight specific Pokemon. Use the letter 'n' key to select and cycle through the Pokemon matched by the script.</p><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findNewEgg">New Egg</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findNewPokemon">New Pokemon</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findShiny">Shiny</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findAlbino">Albino</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findMelanistic">Melanistic</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findPrehistoric">Prehistoric</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findDelta">Delta</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findMega">Mega</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findStarter">Starter</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findCustomSprite">Custom Sprite</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findTotem">Totem</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findLegendary">Legendary</label></div></div><h4 style="margin-block-end:0.5em;">Quick search</h4><div class="qolQuickSearchBlock"><button type="button" id="qolQuickNameBtn">Add name search</button> <span class="tooltip_trigger qolTooltip"><img src="https://pfq-static.com/img/pkmn/q/g/k.png"></span><div class="tooltip_content">Search for all or part of a Pokemon's species name.<p>To seach for a specific forme, use the forme specifier as in the [pkmn] icon BBCode<br>Example: <b>Vulpix/Alolan Forme</b></p><p>To search for the base form while excluding the alternate formes, add a / at the end<br>Example: <b>Vulpix/</b> (Kanto only)</p><p>To search for an img code, your search term must include "pkmn/"<br>Example: <b>img/pkmn/s/o/y/s.png</b> (dark purple Flabébé)</p></div></div><div id="qolQuickNameContainer"></div><hr><div class="qolQuickSearchBlock"><button type="button" id="qolQuickTypeBtn">Add type search</button></div><div id="qolQuickTypeContainer"></div><hr><div class="qolQuickSearchBlock"><button type="button" id="qolQuickNatureBtn">Add nature search</button></div><div id="qolQuickNatureContainer"></div><h4 style="margin-block-end:0.5em;">Advanced search</h4><p>(coming soon!)</p><!--<button type="button" id="qolNewAdvancedSearchBtn">New search</button> 
-  <div id="qolAdvancedShelterSearches"></div>--></div>`;
+    static QOL_ERROR_HUB = `<div style="display: none;" id="qolConsoleHolder"></div>`;
+    static QOL_HUB_HTML = `<p>Welcome to the user hub of the QoL userscript! Here you can adjust the script settings. If you need help or have suggestions, please visit the <a href="https://pokefarm.com/forum/thread/193472/Quality-of-Life-changes-UserScript">QoL's main thread</a>.</p><div class="panel"><h3>Main Settings</h3><div id="qolHubSettings"><p><b>Note</b>: Please refresh the page to see any changes made to these settings take effect.</p><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="partyMod"> <span>Party click mod</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="shelterEnable"> <span>Enable All Shelter QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLShelterFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLShelterFeatures" name="sort"> <span>Advanced Sorting</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="publicFieldEnable"> <span>Enable All Public Fields QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="sort"> <span>Advanced Sorting</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="tooltip"> <span>Tooltips</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPublicFieldFeatures" name="pkmnlinks"> <span>Pokemon Link List</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="privateFieldEnable"> <span>Enable All Private Fields QoL Features</span></label><ul><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="search"> <span>Advanced Searching</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="tooltip"> <span>Tooltips</span></label></li><li><label><input type="checkbox" class="qolsetting" data-group="QoLPrivateFieldFeatures" name="pkmnlinks"> <span>Pokemon Link List</span></label></li></ul></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="enableDaycare"> <span>Highlight Breeding Matches</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="fishingEnable"> <span>Fishing Multi-Select Controls</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="labNotifier"> <span>Lab Notifier</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="dexFilterEnable"> <span>Multiple Types Filtering</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="condenseWishforge"> <span>Smaller Crafted Badges List</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="interactionsEnable"> <span>Interactions page (sent multi-link)</span></label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLSettings" name="summaryEnable"> <span>Summary page (pkmnpanel code)</span></label></div><div><label><input type="checkbox" class="qolhubsetting" data-group="QoLSettings" name="dojoEnable"> <span>Dojo page (perfect stat highlight)</span></label></div><div><div>Search Pokemon glow colour<div id="glowColourPreview"></div></div><label><input type="text" class="qolsetting" data-group="QoLSettings" name="searchGlowColour"></label></div></div></div><div class="panel"><h3>Pokédex Settings</h3><div><p>If newly added Pokémon are not matching properly, your dex may be out of date. You can try clearing your cached dex to get the new data. If that doesn't help, the new Pokémon may not have been added yet - please report it in the QoL thread.</p><p>Date last updated: <span id="qolDexDate">[unknown]</span> <button type="button" id="clearCachedDex">Clear Cached Dex</button></p></div></div><div class="panel"><h3>Custom CSS</h3><div><p>Add your custom CSS! If you have an error in your CSS you won't get notified, so read your code carefully. Still doesn't work? Try: '!important'. The custom CSS is being loaded after the page loads, so it's possible that there will be a short delay before your CSS changes apply. Note: LESS formatting and skin color vars are not supported; if you're copying LESS-formatted code from a guide, you should <a href="https://lesscss.org/less-preview/" target="_blank">convert it to plain CSS first.</a></p><textarea id="qolcustomcss" rows="15" class="qolsetting" data-group="QoLSettings" name="customCss"></textarea></div></div><div class="panel"><h3>Setting Management</h3><div><p>You can reset some or all of the script settings here. If this script misbehaving after an update, this could help. Caution: You cannot undo this action.</p><p>Reset page settings:<br><!-- Option values correspond to the setting group keys --> <select id="qolHubResetSettingsSelect"><option value="None">None</option></select> <button type="button" id="resetPageSettings">Reset</button><p><button type="button" id="resetAllSettings">Reset ALL Settings</button></p></p><div>The QoL settings are stored in a cookie on your browser. You may be asked to post them when reporting bugs. <button type="button" id="qolExportSettings">Get settings</button><p><div id="qolStorageOutput" class="qolB64Output" style="display: none;"></div></p></div></div></div><div class="panel"><h3>Debugging</h3><div><div>Some QoL features may log problems or errors here. You may be asked about this when reporting bugs. <button type="button" id="qolErrorConsole">View errors</button></div><ul id="qolConsoleContent"></ul></div></div><p style="text-align: right"><button type="button" class='modalClose'>Close</button></p>`;
+    static SHELTER_SEARCH_HTML = `<p>Enter search criteria below to highlight specific Pokemon. Use the letter 'n' key to select and cycle through the Pokemon matched by the script.</p><div class="searchChecks"><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findNewEgg">New Egg</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findNewPokemon">New Pokemon</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findShiny">Shiny</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findAlbino">Albino</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findMelanistic">Melanistic</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findPrehistoric">Prehistoric</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findDelta">Delta</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findMega">Mega</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findStarter">Starter</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findCustomSprite">Custom Sprite</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findTotem">Totem</label></div><div><label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="findLegendary">Legendary</label></div></div><h4 style="margin-block-end:0.5em;">Quick search</h4><div class="qolQuickSearchBlock"><button type="button" id="qolQuickNameBtn">Add name search</button> <span class="tooltip_trigger qolTooltip"><img src="/img/pkmn/q/g/k.png"></span><div class="tooltip_content">Search for all or part of a Pokemon's species name.<p>To seach for a specific forme, use the forme specifier as in the [pkmn] icon BBCode<br>Example: <b>Vulpix/Alolan Forme</b></p><p>To search for the base form while excluding the alternate formes, add a / at the end<br>Example: <b>Vulpix/</b> (Kanto only)</p><p>To search for an img code, your search term must include "pkmn/"<br>Example: <b>img/pkmn/s/o/y/s.png</b> (dark purple Flabébé)</p></div></div><div id="qolQuickNameContainer"></div><hr><div class="qolQuickSearchBlock"><button type="button" id="qolQuickTypeBtn">Add type search</button></div><div id="qolQuickTypeContainer"></div><hr><div class="qolQuickSearchBlock"><button type="button" id="qolQuickNatureBtn">Add nature search</button></div><div id="qolQuickNatureContainer"></div></div>`;
     static SHELTER_SORT_HTML = `<label><input type="checkbox" class="qolsetting" data-group="QoLShelter" name="shelterGrid"><span>Sort by Grid</span></label><div style="padding: 5px">Sprite size mode:<p style="margin: 5px 0"><label><input type="radio" class="qolsetting" data-group="QoLShelter" name="shelterSpriteSize" value="auto"> Automatic</label></p><p style="margin: 5px 0"><label><input type="radio" class="qolsetting" data-group="QoLShelter" name="shelterSpriteSize" value="large"> Large</label></p><p style="margin: 5px 0"><label><input type="radio" class="qolsetting" data-group="QoLShelter" name="shelterSpriteSize" value="small"> Small</label></p></div>`;
     static QUICK_SEARCH_ICONS = `<div class="qolQuickSearchIcons"><label class="pkmnState"><input type="checkbox" name="qolQsEgg"> <img src="img/pkmn/egg.png" alt="Egg"></label> <label class="hatched pkmnState"><input type="checkbox" name="qolQsPkmn"><div><img src="img/pkmn/m/m/h.png" alt="Hatched Pokemon"></div></label> <label><input type="checkbox" name="qolQsMale"> <img src="img/pkmn/gender_m.png" alt="Male"></label> <label><input type="checkbox" name="qolQsFemale"> <img src="img/pkmn/gender_f.png" alt="Female"></label> <label><input type="checkbox" name="qolQsGenderless"> <img src="img/pkmn/gender_n.png" alt="Genderless"></label></div>`;
 
@@ -534,7 +531,7 @@ class DexPageFilters {
             this.setupHandlers();
         }
         else {
-            console.log('DexPageFilters features disabled');
+            console.debug('DexPageFilters features disabled');
         }
     }
 
@@ -647,7 +644,7 @@ class Dojo {
             Dojo.setupObservers();
         }
         else {
-            console.log('Dojo features disabled');
+            console.debug('Dojo features disabled');
         }
     }
 
@@ -679,19 +676,6 @@ class Dojo {
         $(".fieldmontip .item+div .small>span:contains('31')").addClass('dojoperfectstat');
     }
 
-}
-
-class EasyEvolve {
-    static SETTING_ENABLE = 'easyEvolve';
-
-    constructor() {
-        if(UserDataHandle.getSettings().QoLSettings[EasyEvolve.SETTING_ENABLE]) {
-            console.log('TODO: EasyEvolve features');
-        }
-        else {
-            console.log('EasyEvolve features disabled');
-        }
-    }
 }
 
 class Fields {
@@ -767,7 +751,7 @@ class Fields {
                     content += '<tr>';
                 }
                 const pkmnID = fieldmon[i].getAttribute('data-id');
-                const small = fieldmon[i].children[1];
+                const small = fieldmon[i].getElementsByClassName('small')[0];
                 const imgSRC = small.getAttribute('src');
                 const pkmnName = small.getAttribute('alt');
                 content += '<td style="padding:5px;border:1px solid;">' +
@@ -954,7 +938,7 @@ class Fields {
         index++;
 
         // held item
-        let item = '';
+        let item;
         if (dataElements[index].textContent !== 'Item: None') {
             item = dataElements[index].textContent.substring(dataElements[8].textContent.indexOf(' ') + 1);
         } else {
@@ -970,7 +954,7 @@ class Fields {
         else {
             console.error('Helpers.parseFieldPokemonToolTip - could not load egg groups because text was empty');
         }
-        index++;
+        //index++;
 
         const tooltipData = {
             'nickname': nickname,
@@ -1001,7 +985,7 @@ class Fishing {
             }
         }
         else {
-            console.log('Fishing features disabled');
+            console.debug('Fishing features disabled');
         }
     }
 
@@ -1050,7 +1034,7 @@ class InteractionsLinks {
             this.setupHTML();
         }
         else {
-            console.log('Interactions links features disabled');
+            console.debug('Interactions links features disabled');
         }
     }
 
@@ -1100,7 +1084,7 @@ class Lab {
             console.log('TODO: Lab features');
         }
         else {
-            console.log('Lab features disabled');
+            console.debug('Lab features disabled');
         }
     }
 }
@@ -1116,7 +1100,7 @@ class MultiUser {
             this.setupHandlers();
         }
         else {
-            console.log('MultiUser features disabled');
+            console.debug('MultiUser features disabled');
         }
     }
 
@@ -1179,7 +1163,7 @@ class MultiUser {
     sharedPartyMods() {
         $('#multiuser').addClass('qolPartyModded');
         // change any berry to sour so it gets a bg color
-        $('.berrybuttons[data-up="any"]').attr('data-up','sour');
+        $('.party .berrybuttons[data-up="any"]').attr('data-up','sour');
     }
 
     partyModification() {
@@ -1299,7 +1283,7 @@ class PrivateFields {
             }
         }
         else {
-            console.log('PrivateFields features disabled');
+            console.debug('PrivateFields features disabled');
         }
     }
 
@@ -1422,7 +1406,7 @@ class PublicFields {
             this.setupObservers(settings);
         }
         else {
-            console.log('PublicFields features disabled');
+            console.debug('PublicFields features disabled');
         }
     }
 
@@ -1548,7 +1532,7 @@ class Shelter {
             settings.addSettingsListeners();
         }
         else {
-            console.log('Shelter features disabled');
+            console.debug('Shelter features disabled');
         }
     }
 
@@ -1889,7 +1873,7 @@ class SummaryDisplayCodes {
             this.setupHTML();
         }
         else {
-            console.log('Summary display codes features disabled');
+            console.debug('Summary display codes features disabled');
         }
     }
 
@@ -1914,7 +1898,7 @@ class Wishforge {
             this.setupObservers();
         }
         else {
-            console.log('Wishforge features disabled');
+            console.debug('Wishforge features disabled');
         }
     }
 
@@ -2148,13 +2132,6 @@ class PagesManager {
             ]
         },
         {
-            url: /^\/farm\/?$/,
-            name: 'farm',
-            features: [
-                EasyEvolve
-            ]
-        },
-        {
             url: /^\/shelter\/?$/,
             name: 'shelter',
             features: [
@@ -2169,7 +2146,7 @@ class PagesManager {
         for(let i=0; i<PagesManager.PAGES.length; i++) {
             const page = PagesManager.PAGES[i];
             if(page.url.test(path)) {
-                console.log('On QoL feature page');
+                console.debug('On QoL feature page');
                 onPage = true;
                 for(let j=0; j<page.features.length; j++) {
                     new page.features[j](page);
@@ -2177,7 +2154,7 @@ class PagesManager {
             }
         }
         if(!onPage) {
-            console.log('Not on QoL feature page');
+            console.debug('Not on QoL feature page');
         }
     }
 }
@@ -2318,15 +2295,15 @@ class UserPokedex {
     static DEX_DATA_KEY = 'QoLPokedex';
 
     constructor() {
-        console.log('Initializing dex');
+        console.debug('Initializing dex');
         this.loadDex();
     }
     loadDex() {
         // Attempt to load dex from local storage
-        console.log('Requesting dex from storage');
+        console.debug('Requesting dex from storage');
         const dateAndDex = LocalStorageManager.getDexFromStorage();
         // If the load fails, or if the data is too old, try getting from uploaded version
-        if(!dateAndDex || this.daysSinceUpdate()>7) {
+        if(!dateAndDex || this.daysSinceUpdate()>1) {
             this.fetchUploadedDex();
         }
         else if(dateAndDex) {
@@ -2339,24 +2316,7 @@ class UserPokedex {
     }
     // Get the dex data from the updatable, uploaded version, and store it to local storage
     fetchUploadedDex() {
-        console.log('Updating dex from from uploaded file');
-        try {
-            this.DEX_LOADING = true;
-            const self = this;
-            $.get("https://pokefarm.com/upload/:b7q/QoL/dex-data.jpg", function(data){
-                self.DEX_DATA = JSON.parse(data);
-                const dateString = new Date().toLocaleString('en-GB', {
-                    timeZone: 'UTC'
-                });
-                self.DEX_UPDATE_DATE = dateString;
-                LocalStorageManager.updateLocalStorageDex(self.DEX_DATA, dateString);
-                self.DEX_LOADING = false;
-                console.log('Dex load complete');
-            });
-        } catch(e) {
-            ErrorHandler.error('Failed to load dex data from uploaded file', e);
-            this.resetDex();
-        }
+        //TODO: new api
     }
     // Clears any locally stored dex data
     resetDex() {
@@ -2443,10 +2403,6 @@ class UserSettings {
         },
         {
             'name': DexPageFilters.SETTING_ENABLE,
-            'default': true
-        },
-        {
-            'name': EasyEvolve.SETTING_ENABLE,
             'default': true
         },
         {
@@ -2617,13 +2573,6 @@ class UserSettings {
             mainSettings.maxStack = false;
             subSettings.sort = true;
         }
-        else if(mode=='private') {
-            subSettings.release = true;
-        }
-        else {
-            ErrorHandler.error('Unknown field page specifier: '+mode);
-            return null;
-        }
 
         return {
             main: mainSettings, sub: subSettings
@@ -2631,7 +2580,7 @@ class UserSettings {
     }
 
     constructor() {
-        console.log('Initializing QoL settings');
+        console.debug('Initializing QoL settings');
         this.setDefaults();
         this.loadSettings();
         this.changeListeners = [];
@@ -2682,7 +2631,7 @@ class UserSettings {
      * When done, calls any registered listeners, and provides them the change details
      */
     changeSetting(settingGroup, settingName, newValue) {
-        console.log('Changing QoL setting: '+settingGroup+'.'+settingName+' = '+newValue);
+        console.debug('Changing QoL setting: '+settingGroup+'.'+settingName+' = '+newValue);
         if(this[settingGroup]) {
             this[settingGroup][settingName] = newValue;
             LocalStorageManager.setItem(settingGroup, this[settingGroup]);
@@ -2703,7 +2652,7 @@ class UserSettings {
     }
     // Loads all settings in storage into the UserSettings object
     loadSettings() {
-        console.log('Loading QoL settings from storage');
+        console.debug('Loading QoL settings from storage');
         const storedSettings = LocalStorageManager.getAllQoLSettings();
         for(const settingKey in storedSettings) {
             // remove user ID from setting
@@ -2854,18 +2803,25 @@ class QoLHub {
     }
 
     addQoLIcon() {
-        if(document.getElementById('announcements')) {
-            // this cannot go with the other handlers, as those only trigger after modal open
-            const self = this;
-            $('#qolHubIcon').on('click', (function () {
-                console.log('Opening QoL hub');
-                self.hubModal.open();
-            }));
-        }
-        else {
-            console.warn('Did not load QoL - could not find icon ribbon. Are you logged in? Is this a core page?');
-            throw '#announcements missing';
-        }
+        /*
+         * https://git.pokefarm.com/PFQ/Userscripts/src/branch/main/scripts/example/timersbar-registry-sample.js
+         * ensure we are on a page with the timers bar, and the library is registered
+         */
+        if (typeof PFQTimersBar !== "object" || !PFQTimersBar.register) {return;}
+        if (!document.querySelector("#announcements")) {return;}
+
+        const timer = PFQTimersBar.register({
+            id: 'qol',
+            label: 'Quality of Life Script Hub',
+            icon: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAA3NCSVQICAjb4U/gAAABy1BMVEX///9AQEArKytAQEA5OTkuLkY7OzswMEAuOjo1NTw0QUEzODg6Pz9LS0tSUj08QEBpaT04QDxRVE0zNjxsbjxRRjRYSi9ATj5YTDI9WkNXWVFHRjc6TT9zczxDVT8/Z0VdUTJiY090dDo+VkFKYkBcXlViZFl1dmVEOS49XkRsbVdwcWJbhEY9aEdbgUZHOCxVdkVHOCxGXUF4dzaOj3NHOS0+bEhzsk5QQi+JiDmpqYdGOi5xrU52dTI9gE5tpUuKZSKIhSo2k1Y6V0KPjCeblyS5tR4zNjo0oFw0q180u2Q0vGQ0vmU0wWY1pl03OTw3nVo7fE48PUA9ek1EbkdIckdOTjZRUDdRVFdSPSlVV1pZWDRZi0pcUkVgmEtiYTFlTClmZk5zQxZ0QxZ2TCF2dUx3VyV7WSJ8cSmAzFKNcSeP5laQaB+Q6VeR6VeR6leflCKodRmveRexgR+1gx61rR22sBq3fxfBvRLFwRDFwRHFw0nFw4LLwxjLxRHe1RDf1RPj2BHj3Qjm2xLn4Qfn4iPn5bDo3RHq3xHq5Abr5Qbr6bLw5gz07QP79AH99x3+9wD/+AD/+R7/+UL/+lv/+nT/+nX/+5H//MC4cZZXAAAAR3RSTlMABAYICQsNEBYiJzI5Ojs8P0BPVWFifH+AhY2PkZWZqa2xtLW2tr3U2NnZ293g4eLi4+To6ers7/Dz8/b29vf7/P3+/v7+/oG7ISUAAAGDSURBVCiRY2CAAh4pNXV1NSkeBlTArmrVNgMI2qxU2ZHFhbS7p0+dMnnylKnTu7WFEOK8JtMmTYSCSdNMeGHirFr9E5FAvxYrVEKxdSIKaFWEiDNZTkQDlkxgCX43ILsTJtgFxG78YAml+om9ie7xYOEJqe5hfRPrlcASsrU9FVH+7i0giaaIIPeqnlpZsASna0djeGz0BLCO6Njwxg5XTojttu0dDWV1ldU1NdWVdWUNHe22UOcKOHZ0lGaVFANBSVZpR4ejAMyHIi7NBeXpkUCQXl7Q7CKCCBM+44yihOSkpOSEogxjPpTgVShKSwGCtCIFFGEWNlGHwhwgKHQQZWOBCysb6emoSItJWFhIiEmr6OgZKUMl5ANjsnNt5Jj19ZnlbHKzYwLloRKCTn4hmfnm4vr64ub5mSF+ToJQCUZdL+/guDwDQ0ODvLhgby9dRpglHGY+vgGh9qam9qEBvj5mHAhXcWnaeXo4W1s7e3jaaXKhOJhbUkZYQ0NYRpIbKgAAWVaJegCEZTUAAAAASUVORK5CYII=",
+            content: "QoL"
+        });
+
+        const self = this;
+        timer.onclick = function() {
+            console.debug('Opening QoL hub');
+            self.hubModal.open();
+        };
     }
 
     static setupHandlers() {
@@ -2954,41 +2910,52 @@ class QoLHub {
 
 } // QoLHub
 
+/*
+ *Requires: jQuery, api, persistent-config, lib-timersbar
+ */
+
 $(function () {
-    ('use strict');
-    // script entry point
-    let settings;
-    try {
-        // add this first, so custom errors have a place to go
-        console.log('Adding QoL icon');
-        document.querySelector('#announcements li.spacer').insertAdjacentHTML('beforebegin', Resources.QOL_HUB_ICON_HTML);
-
-        console.log('Loading QoL settings & dex');
-        settings = UserDataHandle.getSettings();
-        UserDataHandle.getDex(); //pre-load dex
-        console.log('Initializing QoL hub');
-        new QoLHub();
-    } catch(err) {
-        ErrorHandler.fatalErrorHandler(err);
-        return;
+    "use strict";
+    if (document.readyState === "complete" || document.readyState === "interactive") {
+        init();
+    } else {
+        window.addEventListener("DOMContentLoaded", init);
     }
 
-    console.log('Adding QoL CSS');
-    Helpers.addGlobalStyle(Resources.CORE_CSS);
-    try {
-        Helpers.addGlobalStyle(settings.QoLSettings.customCss);
-        Helpers.addGlowColourCSS(settings.QoLSettings.searchGlowColour);
-    } catch(e) {
-        ErrorHandler.error("Could not add user's custom QoL CSS",e);
-    }
+    function init() {
+        // script entry point
+        let settings;
+        try {
+            // add this first, so custom errors have a place to go
+            document.getElementById('core').insertAdjacentHTML('afterend', Resources.QOL_ERROR_HUB);
 
-    try {
-        console.log('Initializing QoL page features');
-        PagesManager.instantiatePage();
-    } catch(e) {
-        ErrorHandler.error("Could not init page-specific QoL features",e);
-    }
+            console.log('Loading QoL...');
+            settings = UserDataHandle.getSettings();
+            UserDataHandle.getDex(); //pre-load dex
+            console.debug('Initializing QoL hub');
+            new QoLHub();
+        } catch(err) {
+            ErrorHandler.fatalErrorHandler(err);
+            return;
+        }
 
-    console.log('QoL Running');
+        console.debug('Adding QoL CSS');
+        Helpers.addGlobalStyle(Resources.CORE_CSS);
+        try {
+            Helpers.addGlobalStyle(settings.QoLSettings.customCss);
+            Helpers.addGlowColourCSS(settings.QoLSettings.searchGlowColour);
+        } catch(e) {
+            ErrorHandler.error("Could not add user's custom QoL CSS",e);
+        }
+
+        try {
+            console.debug('Initializing QoL page features');
+            PagesManager.instantiatePage();
+        } catch(e) {
+            ErrorHandler.error("Could not init page-specific QoL features",e);
+        }
+
+        console.log('QoL Running');
+    }
 });
 

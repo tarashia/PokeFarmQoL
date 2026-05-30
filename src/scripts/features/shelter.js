@@ -22,7 +22,7 @@ class Shelter {
             settings.addSettingsListeners();
         }
         else {
-            console.log('Shelter features disabled');
+            console.debug('Shelter features disabled');
         }
     }
 

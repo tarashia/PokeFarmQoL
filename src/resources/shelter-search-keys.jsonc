@@ -1,77 +1,72 @@
 {
   "findNewEgg": {
     "searchKey": "Egg", 
-    "display": "new egg", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/egg.png'>"
+    "display": "New egg", 
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/egg.png?t=1451852195'>"
   },
   "findNewPokemon": {
     "searchKey": "Pokémon", 
-    "display": "new Pokémon", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/pkmn.png'>"
+    "display": "New Pokémon", 
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/pkmn.png?t=1451852507'>"
   },
   "findShiny": {
     "searchKey": "SHINY", 
     "display": "Shiny", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/shiny.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/shiny.png?t=1730589351'>"
   },
   "findAlbino": {
     "searchKey": "ALBINO", 
     "display": "Albino", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/albino.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/albino.png?t=1730589351'>"
   },
   "findMelanistic": {
     "searchKey": "MELANISTIC", 
     "display": "Melanistic", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/melanistic.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/melanistic.png?t=1730528665'>"
   },
   "findPrehistoric": {
     "searchKey": "PREHISTORIC", 
     "display": "Prehistoric", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/prehistoric.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/prehistoric.png?t=1465558964'>"
   },
   "findDelta": {
     "searchKey": "DELTA", 
     "display": "Delta", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/_delta/dark.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/_delta/normal.png?t=1501325213'>"
   },
   "findMega": {
     "searchKey": "MEGA", 
     "display": "Mega", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/mega.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/mega.png?t=1400179603'>"
   },
   "findStarter": {
     "searchKey": "STARTER", 
     "display": "Starter", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/starter.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/starter.png?t=1484919510'>"
   },
   "findCustomSprite": {
     "searchKey": "CUSTOM SPRITE", 
     "display": "Custom Sprite", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/cs.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/cs.png?t=1405806997'>"
   },
   "findMale": {
     "searchKey": "[M]", 
     "display": "Male", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/gender_m.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/gender_m.png?t=1401213006'>"
   },
   "findFemale": {
     "searchKey": "[F]", 
     "display": "Female", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/gender_f.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/gender_f.png?t=1401213007'>"
   },
   "findNoGender": {
     "searchKey": "[N]", 
     "display": "Genderless", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/gender_n.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/gender_n.png?t=1401213004'>"
   },
   "findTotem": {
     "searchKey": "[TOTEM]",
     "display": "Totem",
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/totem.png/'>"
-  },
-  "findLegendary": {
-    "searchKey": "", 
-    "display": "Legendary", 
-    "icon": "<img src='https://static.pokefarm.com/img/pkmn/pkmn.png'>"
+    "icon": "<img src='https://r2.pokefarm.com/img/pkmn/totem.png?t=1658053432/'>"
   }
 }

@@ -115,8 +115,8 @@ class Helpers {
 
     /* activate the click and hold feature for qol tooltips
     Example tooltip:
-    <span class="tooltip_trigger qolTooltip"><img src="https:https://static.pokefarm.com/img/pkmn/q/g/k.png" /></span>
-    <div class="tooltip_content">Test tooltip contentx</div>
+    <span class="tooltip_trigger qolTooltip"><img src="..." /></span>
+    <div class="tooltip_content">Test tooltip contents</div>
     */
     static activateTooltips() {
         $('.qolTooltip').on('click',function(event) {

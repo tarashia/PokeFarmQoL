@@ -23,18 +23,15 @@ class Resources {
     static LAB_CSS = `<% src/styles/lab.less %>`;
     static PARTY_CSS = `<% src/styles/party.less %>`;
     static SHELTER_CSS = `<% src/styles/shelter.less %>`;
-    static DEMO_CSS = '#thisisanexample {\n    color: yellow;\n}\n\n.thisisalsoanexample {\n    background-color: blue!important;\n}\n\nhappycssing {\n    display: absolute;\n}';
+    static DEMO_CSS = '#thisisanexample {\n    color: yellow;\n}\n\n.thisisalsoanexample {\n    background-color: blue!important;\n}';
 
     // HTML files
-    static EVOLVE_FAST_HTML = `<% src/html/evolve-fast.html %>`;
-    static FARM_EVOLVE_HTML = `<% src/html/farm-evolve.html %>`;
     static FIELD_SEARCH_HTML = `<% src/html/field-search.html %>`;
     static FIELD_SORT_HTML = `<% src/html/field-sort.html %>`;
     static FIELD_TOOLTIP_HTML = `<% src/html/field-tooltip.html %>`;
     static LAB_OPTIONS_HTML = `<% src/html/lab-options.html %>`;
-    static MASS_SELECT_HTML = `<% src/html/mass-select-move-release.html %>`;
     static PARTY_MOD_HTML = `<% src/html/party-mod.html %>`;
-    static QOL_HUB_ICON_HTML = `<% src/html/qol-hub-icon.html %>`;
+    static QOL_ERROR_HUB = `<% src/html/qol-error-hub.html %>`;
     static QOL_HUB_HTML = `<% src/html/qol-hub.html %>`;
     static SHELTER_SEARCH_HTML = `<% src/html/shelter-search.html %></div>`;
     static SHELTER_SORT_HTML = `<% src/html/shelter-sort.html %>`;
